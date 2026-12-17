@@ -65,8 +65,7 @@ window.dash = (function(){
   .cp-team h2 { margin: 0 0 var(--cds-gap-xs); font-size: var(--cds-font-size-heading); font-weight: 700; }
   .cp-team h3 { margin: 0 0 var(--cds-gap-sm); font-size: var(--cds-font-size-body); font-weight: 700; }
   .cp-team ul { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--cds-gap-xs); }
-  .cp-team li { font-family: var(--font-anthropic-serif); font-size: 17px; color: #1f3864; }
-  @media (prefers-color-scheme: dark) { .cp-team li { color: #a9c1ea; } }
+  .cp-team li { font-family: var(--font-anthropic-serif); font-size: 17px; color: color-mix(in srgb, #1f3864 45%, var(--color-fg)); }
   .cp-sim-wrap { position: relative; min-height: 300px; }
   .cp-sim-wrap canvas { display: block; width: 100%; border-radius: var(--cds-radius); }
   .cp-sim-read { display: flex; flex-wrap: wrap; gap: var(--cds-gap-md); font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); margin-top: var(--cds-gap-sm); font-variant-numeric: tabular-nums; }
