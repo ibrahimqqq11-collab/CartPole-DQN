@@ -190,17 +190,33 @@ def train_dqn(episodes=500, hidden_dim=128, lr=1e-3, buffer_capacity=10000, batc
     return q_network, training_rewards, validation_rewards, losses
 
 
+def convergence_episode(rewards, threshold=195, window=20):
+    """First episode where the 20-episode average reaches the threshold (None if never).
+    FIX: np.argmax returned 0 when the threshold was never reached."""
+    ma = np.convolve(rewards, np.ones(window) / window, mode='valid')
+    hits = np.where(ma >= threshold)[0]
+    return int(hits[0] + window - 1) if len(hits) else None
+
+
 def save_model(q_network, training_rewards, validation_rewards, path='cartpole_dqn.pth'):
-    """Save weights and history (FIX: no global variables)."""
+    """Save weights, training history and the architecture (FIX: no global variables).
+    The architecture name and hidden size are stored so load_model can rebuild any network."""
+    hidden_dim = q_network.network[0].out_features if type(q_network) is DQN else None
     torch.save({'model_state_dict': q_network.state_dict(),
+                'architecture': type(q_network).__name__,
+                'hidden_dim': hidden_dim,
                 'training_rewards': training_rewards,
                 'validation_rewards': validation_rewards}, path)
     print(f"Model saved to {path}")
 
 
-def load_model(path='cartpole_dqn.pth'):
+def load_model(path='cartpole_dqn.pth', state_dim=4, action_dim=2):
+    """Rebuild the saved network (DQN, DeepDQN or WideDQN) and load its weights.
+    Older checkpoints without an 'architecture' entry are loaded as DQN with 128 hidden units."""
     checkpoint = torch.load(path, weights_only=False)
-    q_network = DQN(4, 2)
+    architectures = {cls.__name__: cls for cls in [DQN, *DQN.__subclasses__()]}   # DQN, DeepDQN, WideDQN
+    network_class = architectures[checkpoint.get('architecture', 'DQN')]
+    q_network = network_class(state_dim, action_dim, checkpoint.get('hidden_dim') or 128)
     q_network.load_state_dict(checkpoint['model_state_dict'])
     q_network.eval()
     return q_network, checkpoint['training_rewards'], checkpoint['validation_rewards']
